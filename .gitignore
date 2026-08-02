@@ -1,0 +1,14 @@
+# Python virtual environment
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Local runtime output folders
+outputs/
+uploads/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db

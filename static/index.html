@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docling Converter</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --toggle-bg: #f4f7fb;
+      --toggle-text: #07111f;
+      --bg: #07111f;
+      --panel: rgba(13, 24, 40, 0.9);
+      --panel-2: #0f2035;
+      --text: #f4f7fb;
+      --muted: #91a2b8;
+      --accent: #5b8cff;
+      --accent-2: #37d7c7;
+      --border: rgba(255,255,255,0.1);
+      --shadow: 0 12px 32px rgba(0,0,0,.22);
+      --bg-glow-1: #14253f;
+      --bg-glow-2: #050a12;
+      --pill-text: #dce8ff;
+      --hero-strong: #f7faff;
+      --result-text: #eaf2ff;
+      --result-bg: rgba(255,255,255,0.03);
+      --status-bg: rgba(55, 215, 199, 0.14);
+      --status-text: #bdf8ef;
+      --status-border: rgba(55, 215, 199, 0.2);
+    }
+    [data-theme="light"] {
+      color-scheme: light;
+      --toggle-bg: #101828;
+      --toggle-text: #f4f7fb;
+      --bg: #eef2f8;
+      --panel: rgba(255, 255, 255, 0.9);
+      --panel-2: #f5f8fc;
+      --text: #101828;
+      --muted: #55627a;
+      --accent: #3b6fe0;
+      --accent-2: #17a394;
+      --border: rgba(16, 24, 40, 0.12);
+      --shadow: 0 12px 32px rgba(16, 24, 40, .12);
+      --bg-glow-1: #dbe6f7;
+      --bg-glow-2: #eef2f8;
+      --pill-text: #1d3a63;
+      --hero-strong: #101828;
+      --result-text: #101828;
+      --result-bg: rgba(16, 24, 40, 0.03);
+      --status-bg: rgba(23, 163, 148, 0.16);
+      --status-text: #0f5f57;
+      --status-border: rgba(23, 163, 148, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: radial-gradient(circle at top left, var(--bg-glow-1) 0%, var(--bg) 45%, var(--bg-glow-2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .hero, .card, .result-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hero {
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.45rem, 2vw, 1.95rem);
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 700px;
+      line-height: 1.55;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(91, 140, 255, 0.14);
+      color: var(--pill-text);
+      font-size: 0.95rem;
+      border: 1px solid rgba(91, 140, 255, 0.24);
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    .card {
+      padding: 28px;
+    }
+
+    .dropzone {
+      border: 1.5px dashed rgba(91, 140, 255, 0.45);
+      border-radius: 18px;
+      padding: 26px;
+      text-align: center;
+      background: linear-gradient(135deg, rgba(91, 140, 255, 0.12), rgba(55, 215, 199, 0.08));
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      transform: translateY(-2px);
+      border-color: var(--accent-2);
+    }
+
+    .dropzone strong {
+      display: block;
+      font-size: 1.06rem;
+      margin-bottom: 8px;
+      color: var(--hero-strong);
+    }
+
+    .dropzone span {
+      color: var(--muted);
+      line-height: 1.6;
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); opacity: 0.95; }
+    button:active { transform: translateY(0); }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), #7b9dff);
+      color: white;
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    #themeToggle {
+      background: var(--toggle-bg);
+      color: var(--toggle-text);
+      border: 1px solid var(--border);
+    }   
+
+    .file-meta {
+      margin-top: 12px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .stat .label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat .value {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .result-card {
+      padding: 28px;
+      display:flex;
+      flex-direction:column;
+      min-height:420px;
+    }
+    .result-card.empty .result-body{display:flex;justify-content:center;align-items:center;color:var(--muted);}
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .result-title {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .result-body {
+      background: var(--result-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      color: var(--result-text);
+      min-height:500px;
+      max-height:65vh;
+      overflow: auto;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 0.92rem;
+    }
+
+    .muted { color: var(--muted); }
+
+    .download-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, var(--accent), #7b9dff);
+      color: white;
+      text-decoration: none;
+      cursor: pointer;
+      visibility: visible;
+    }
+
+    .download-link.hidden {
+      visibility: hidden;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--status-bg);
+      color: var(--status-text);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+      border: 1px solid var(--status-border);
+    }
+
+    input[type="file"] { display: none; }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="hero">
+      <div>
+        <div class="pill">   Local          |          Offline          |          Secure </div>
+        <button type="button" class="secondary" id="themeToggle" style="margin-top:10px;">Dark mode</button>
+        <h1>Convert documents into clean Markdown</h1>
+        <p>Upload a file, let Docling extract the content, and download the result locally when you are ready.</p>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="dropzone" id="dropzone" tabindex="0">
+          <strong> Drop a document here or click to browse</strong>
+          <span>PDF, DOCX, PPTX, XLSX, images, HTML, and more are supported.</span>
+          <div class="btn-row">
+            <button type="button" class="primary" onclick="document.getElementById('fileInput').click()">Choose file</button>
+            <button type="button" class="secondary" id="convertBtn" onclick="uploadSelected()">Convert now</button>
+          </div>
+          <div class="file-meta" id="fileMeta">No file selected yet.</div>
+        </div>
+        <input type="file" id="fileInput" />
+
+        <div class="stat-grid">
+          <div class="stat"><span class="label">Status</span><span class="value" id="statusValue">Ready</span></div>
+          <div class="stat"><span class="label">Tables</span><span class="value" id="tableValue">0</span></div>
+          <div class="stat"><span class="label">Images</span><span class="value" id="imageValue">0</span></div>
+        </div>
+      </section>
+
+      <section class="result-card empty" id="resultCard">
+        <div class="result-header">
+          <h2 class="result-title">Conversion result</h2>
+          <a id="downloadLink" href="#" class="download-link hidden" style="text-decoration:none;">Download ZIP</a>
+        </div>
+        <div class="status" id="statusBadge">Waiting for a file</div>
+        <div class="result-body" id="resultBody">Your converted preview will appear here.</div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const dropzone = document.getElementById('dropzone');
+    const fileMeta = document.getElementById('fileMeta');
+    const resultCard = document.getElementById('resultCard');
+    const resultBody = document.getElementById('resultBody');
+    const statusBadge = document.getElementById('statusBadge');
+    const statusValue = document.getElementById('statusValue');
+    const tableValue = document.getElementById('tableValue');
+    const imageValue = document.getElementById('imageValue');
+    const downloadLink = document.getElementById('downloadLink');
+    const convertBtn = document.getElementById('convertBtn');
+    let dragCounter=0;
+
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (file) {
+        fileMeta.textContent = `Selected: ${file.name}`;
+        statusValue.textContent = 'Ready';
+      }
+    });
+
+    const themeToggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+
+    function applyTheme(theme) {
+      if (theme === 'light') {
+        root.setAttribute('data-theme', 'light');
+        themeToggle.textContent = 'Dark mode';
+      } else {
+        root.removeAttribute('data-theme');
+        themeToggle.textContent = 'Light mode';
+      }
+      localStorage.setItem('theme', theme);
+    }
+
+    applyTheme(localStorage.getItem('theme') || 'dark');
+
+    themeToggle.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    });
+
+    dropzone.addEventListener('dragenter',e=>{e.preventDefault();dragCounter++;dropzone.classList.add('dragover');});
+    dropzone.addEventListener('dragover',e=>e.preventDefault());
+    dropzone.addEventListener('dragleave',()=>{dragCounter--; if(dragCounter===0)dropzone.classList.remove('dragover');});
+    dropzone.addEventListener('drop',()=>{dragCounter=0;dropzone.classList.remove('dragover');});
+
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        fileInput.files = e.dataTransfer.files;
+        fileMeta.textContent = `Selected: ${file.name}`;
+        statusValue.textContent = 'Ready';
+      }
+    });
+
+    async function uploadSelected() {
+      const file = fileInput.files[0];
+      if (!file) {
+        statusValue.textContent = 'No file';
+        statusBadge.textContent = 'Please choose a file first';
+        resultBody.textContent = 'Select a document to begin.';
+        resultCard.classList.remove('empty');
+        return;
+      }
+
+      resultCard.classList.remove('empty');
+      resultBody.textContent = 'Converting locally...';
+      statusBadge.innerHTML='<span class="spinner"></span>Processing...';convertBtn.disabled=true;
+      statusValue.textContent = 'Working';
+      downloadLink.classList.add('hidden');
+      downloadLink.removeAttribute('download');
+      downloadLink.href = '#';
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const response = await fetch('/convert', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (!data.success) {
+          throw new Error(data.error || 'Conversion failed');
+        }
+
+        statusBadge.textContent = 'Done';
+        statusValue.textContent = 'Completed';
+        tableValue.textContent = data.num_tables ?? 0;
+        imageValue.textContent = data.num_images ?? 0;
+        resultBody.textContent = data.preview || 'No preview available.';
+        downloadLink.href = `/download/${data.file_id}`;
+        downloadLink.setAttribute('download', data.download_name || 'converted.zip');
+        downloadLink.classList.remove('hidden');convertBtn.disabled=false;
+      } catch (err) {
+        statusBadge.className='status error';statusBadge.textContent='Error';convertBtn.disabled=false;
+        statusValue.textContent = 'Failed';
+        resultBody.textContent = `Unable to convert the document.\n${err.message}`;
+      }
+    }
+  </script>
+</body>
+</html>
+
+<style>
+button:disabled{opacity:.5;cursor:not-allowed;}
+.status.error{background:#4a1d1d;color:#ffb8b8;border-color:#ff6b6b;}
+button:focus-visible,.dropzone:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;}
+#downloadLink.hidden{visibility:hidden;}#downloadLink{visibility:visible;}
+.result-header{min-height:46px;}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.2);border-top-color:white;border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px;}@keyframes spin{to{transform:rotate(360deg);}}
+@media(max-width:600px){.stat-grid{grid-template-columns:1fr;}}
+</style>
