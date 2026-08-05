@@ -1,7 +1,7 @@
 # Docling Chat Converter
 
 A local web app for converting documents into Markdown with downloadable
-embedded images. Use `start.bat` to launch the app in one step.
+embedded images. Just clone this repo in any folder, click on `start.bat` and everything else is set up automatically!
 
 ## Quick start
 
