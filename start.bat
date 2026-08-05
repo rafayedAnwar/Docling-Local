@@ -31,4 +31,4 @@ echo Starting Docling Converter...
 echo Open the URL shown in the terminal when the server is ready.
 "%VENV_PYTHON%" main.py
 
-pause
+exit /b 0

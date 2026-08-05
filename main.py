@@ -10,9 +10,10 @@ import socket
 import uuid
 import shutil
 import zipfile
+import webbrowser
 from pathlib import Path
 
-from fastapi import FastAPI, UploadFile, File
+from fastapi import BackgroundTasks, FastAPI, UploadFile, File
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -72,7 +73,7 @@ def build_download_name(original_filename: str) -> str:
         return "converted.zip"
     stem = Path(original_filename).stem
     stem = re.sub(r"[^A-Za-z0-9._-]+", "_", stem).strip("._")
-    return f"{stem or 'converted'}.zip"
+    return f"converted_{stem or 'file'}.zip"
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -155,9 +156,31 @@ async def download(file_id: str):
     )
 
 
+@app.post("/cleanup")
+async def cleanup():
+    for target_dir in (UPLOAD_DIR, OUTPUT_DIR):
+        for item in target_dir.iterdir():
+            if item.is_dir():
+                shutil.rmtree(item)
+            else:
+                item.unlink()
+    return {"success": True, "message": "Previous conversion residues cleared."}
+
+
+@app.post("/shutdown")
+async def shutdown(background_tasks: BackgroundTasks):
+    background_tasks.add_task(os._exit, 0)
+    return {"success": True, "message": "Server is shutting down."}
+
+
 if __name__ == "__main__":
     import uvicorn
 
     host, port = get_host_and_port()
-    print(f"Starting server at http://{host}:{port}")
+    url = f"http://{host}:{port}"
+    print(f"Starting server at {url}")
+    try:
+        webbrowser.open_new_tab(url)
+    except Exception:
+        pass
     uvicorn.run(app, host=host, port=port)

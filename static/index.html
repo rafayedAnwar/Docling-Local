@@ -83,7 +83,7 @@
       padding: 28px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 20px;
       flex-wrap: wrap;
     }
@@ -160,6 +160,22 @@
       margin-top: 8px;
     }
 
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 12px;
+      min-width: 220px;
+      flex-wrap: wrap;
+    }
+
+    .hero-control-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     button {
       border: none;
       border-radius: 999px;
@@ -183,6 +199,26 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
+    .positive {
+      background: linear-gradient(135deg, #28a745, #62d77a);
+      color: white;
+    }
+    .danger {
+      background: linear-gradient(135deg, #d43d3d, #f17777);
+      color: white;
+    }
+
+    .tertiary {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: var(--text);
+    }
+    [data-theme="light"] .tertiary {
+      background: rgba(15, 23, 42, 0.08);
+      border-color: rgba(15, 23, 42, 0.16);
+      color: var(--text);
+    }
+
     #themeToggle {
       background: var(--toggle-bg);
       color: var(--toggle-text);
@@ -230,7 +266,7 @@
       flex-direction:column;
       min-height:420px;
     }
-    .result-card.empty .result-body{display:flex;justify-content:center;align-items:center;color:var(--muted);}
+    .result-card.empty .error-box{display:none !important;}
 
     .result-header {
       display: flex;
@@ -241,25 +277,45 @@
       flex-wrap: wrap;
     }
 
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .file-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .file-pill span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 180px;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .file-pill button {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
     .result-title {
       margin: 0;
       font-size: 1.05rem;
     }
 
-    .result-body {
-      background: var(--result-bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      white-space: pre-wrap;
-      line-height: 1.6;
-      color: var(--result-text);
-      min-height:500px;
-      max-height:65vh;
-      overflow: auto;
-      font-family: Consolas, "Courier New", monospace;
-      font-size: 0.92rem;
-    }
 
     .muted { color: var(--muted); }
 
@@ -276,6 +332,7 @@
       text-decoration: none;
       cursor: pointer;
       visibility: visible;
+      margin: 0;
     }
 
     .download-link.hidden {
@@ -295,8 +352,73 @@
 
     input[type="file"] { display: none; }
 
+    #downloadLinks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: flex-start;
+      margin-top: 18px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status.error {
+      background: #4a1d1d;
+      color: #ffb8b8;
+      border-color: #ff6b6b;
+    }
+
+    .error-box {
+      background: rgba(212, 61, 61, 0.12);
+      border: 1px solid rgba(212, 61, 61, 0.28);
+      color: #f5c2c2;
+      border-radius: 14px;
+      padding: 14px;
+      margin: 12px 0;
+      font-size: 0.92rem;
+    }
+
+    .error-box.hidden {
+      display: none;
+    }
+
+    .file-error {
+      margin-bottom: 8px;
+    }
+
+    button:focus-visible,
+    .dropzone:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    .result-header {
+      min-height: 46px;
+    }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
     @media (max-width: 860px) {
       .grid { grid-template-columns: 1fr; }
+      .hero-actions { width: 100%; align-items: center; }
+      .hero-control-row { justify-content: center; }
     }
   </style>
 </head>
@@ -305,9 +427,15 @@
     <section class="hero">
       <div>
         <div class="pill">   Local          |          Offline          |          Secure </div>
-        <button type="button" class="secondary" id="themeToggle" style="margin-top:10px;">Dark mode</button>
         <h1>Convert documents into clean Markdown</h1>
         <p>Upload a file, let Docling extract the content, and download the result locally when you are ready.</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="secondary" id="themeToggle">Dark mode</button>
+        <div class="hero-control-row">
+          <button type="button" class="tertiary" onclick="clearResidues()">Clear residues</button>
+          <button type="button" class="secondary danger" onclick="shutdownApp()">Close app</button>
+        </div>
       </div>
     </section>
 
@@ -317,12 +445,13 @@
           <strong> Drop a document here or click to browse</strong>
           <span>PDF, DOCX, PPTX, XLSX, images, HTML, and more are supported.</span>
           <div class="btn-row">
-            <button type="button" class="primary" onclick="document.getElementById('fileInput').click()">Choose file</button>
+            <button type="button" class="primary" onclick="document.getElementById('fileInput').click()">Choose file(s)</button>
             <button type="button" class="secondary" id="convertBtn" onclick="uploadSelected()">Convert now</button>
           </div>
           <div class="file-meta" id="fileMeta">No file selected yet.</div>
+          <div class="file-list" id="fileList"></div>
         </div>
-        <input type="file" id="fileInput" />
+        <input type="file" id="fileInput" multiple />
 
         <div class="stat-grid">
           <div class="stat"><span class="label">Status</span><span class="value" id="statusValue">Ready</span></div>
@@ -334,10 +463,10 @@
       <section class="result-card empty" id="resultCard">
         <div class="result-header">
           <h2 class="result-title">Conversion result</h2>
-          <a id="downloadLink" href="#" class="download-link hidden" style="text-decoration:none;">Download ZIP</a>
+          <div id="downloadLinks"></div>
         </div>
         <div class="status" id="statusBadge">Waiting for a file</div>
-        <div class="result-body" id="resultBody">Your converted preview will appear here.</div>
+        <div id="errorBox" class="error-box hidden"></div>
       </section>
     </div>
   </div>
@@ -347,20 +476,37 @@
     const dropzone = document.getElementById('dropzone');
     const fileMeta = document.getElementById('fileMeta');
     const resultCard = document.getElementById('resultCard');
-    const resultBody = document.getElementById('resultBody');
     const statusBadge = document.getElementById('statusBadge');
     const statusValue = document.getElementById('statusValue');
     const tableValue = document.getElementById('tableValue');
     const imageValue = document.getElementById('imageValue');
-    const downloadLink = document.getElementById('downloadLink');
+    const fileList = document.getElementById('fileList');
+    const downloadLinks = document.getElementById('downloadLinks');
+    const errorBox = document.getElementById('errorBox');
     const convertBtn = document.getElementById('convertBtn');
-    let dragCounter=0;
+    let dragCounter = 0;
+    let selectedFiles = [];
+
+    function setButtonState(button, state) {
+      button.classList.remove('positive', 'danger');
+      if (state === 'success') {
+        button.classList.add('positive');
+      } else if (state === 'clear') {
+        button.classList.add('danger');
+      }
+    }
 
     fileInput.addEventListener('change', () => {
-      const file = fileInput.files[0];
-      if (file) {
-        fileMeta.textContent = `Selected: ${file.name}`;
+      selectedFiles = Array.from(fileInput.files);
+      renderFileList();
+      errorBox.innerHTML = '';
+      errorBox.classList.add('hidden');
+      if (selectedFiles.length) {
         statusValue.textContent = 'Ready';
+        setButtonState(convertBtn, 'success');
+      } else {
+        statusValue.textContent = 'Ready';
+        setButtonState(convertBtn, '');
       }
     });
 
@@ -392,66 +538,210 @@
 
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
-      const file = e.dataTransfer.files[0];
-      if (file) {
-        fileInput.files = e.dataTransfer.files;
-        fileMeta.textContent = `Selected: ${file.name}`;
+      selectedFiles = Array.from(e.dataTransfer.files);
+      updateInputFiles();
+      renderFileList();
+      if (selectedFiles.length) {
         statusValue.textContent = 'Ready';
+        setButtonState(convertBtn, 'success');
       }
     });
 
+    function clearSelected() {
+      selectedFiles = [];
+      updateInputFiles();
+      renderFileList();
+      fileMeta.textContent = 'No file selected yet.';
+      statusValue.textContent = 'Ready';
+      statusBadge.textContent = 'Waiting for a file';
+      resultCard.classList.add('empty');
+      downloadLinks.innerHTML = '';
+      errorBox.innerHTML = '';
+      errorBox.classList.add('hidden');
+      tableValue.textContent = '0';
+      imageValue.textContent = '0';
+      convertBtn.disabled = false;
+      setButtonState(convertBtn, '');
+    }
+
     async function uploadSelected() {
-      const file = fileInput.files[0];
-      if (!file) {
+      const files = selectedFiles;
+      if (!files.length) {
         statusValue.textContent = 'No file';
         statusBadge.textContent = 'Please choose a file first';
-        resultBody.textContent = 'Select a document to begin.';
-        resultCard.classList.remove('empty');
+        resultCard.classList.add('empty');
+        setButtonState(convertBtn, '');
         return;
       }
 
       resultCard.classList.remove('empty');
-      resultBody.textContent = 'Converting locally...';
-      statusBadge.innerHTML='<span class="spinner"></span>Processing...';convertBtn.disabled=true;
+      statusBadge.className = 'status';
+      statusBadge.innerHTML = '<span class="spinner"></span>Processing...';
+      convertBtn.disabled = true;
       statusValue.textContent = 'Working';
-      downloadLink.classList.add('hidden');
-      downloadLink.removeAttribute('download');
-      downloadLink.href = '#';
+      downloadLinks.innerHTML = '';
+      errorBox.innerHTML = '';
+      errorBox.classList.add('hidden');
 
-      const formData = new FormData();
-      formData.append('file', file);
+      let successCount = 0;
+      let errorCount = 0;
 
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        statusBadge.className = 'status';
+        statusBadge.textContent = `Processing ${i + 1}/${files.length} — ${file.name}`;
+        const formData = new FormData();
+        formData.append('file', file);
+
+        try {
+          const response = await fetch('/convert', { method: 'POST', body: formData });
+          const data = await response.json();
+          if (!data.success) {
+            throw new Error(data.error || 'Conversion failed');
+          }
+
+          const suggestedName = file.name.replace(/\.[^/.]+$/, '') || `file-${i+1}`;
+          const downloadName = data.download_name
+            ? data.download_name.toLowerCase().endsWith('.zip')
+              ? data.download_name
+              : `${data.download_name}.zip`
+            : `${suggestedName}.zip`;
+          const link = document.createElement('a');
+          link.href = `/download/${data.file_id}`;
+          link.setAttribute('download', downloadName);
+          link.className = 'download-link';
+          link.textContent = `Download ${downloadName}`;
+downloadLinks.appendChild(link);
+
+          successCount += 1;
+          statusValue.textContent = 'Completed';
+          tableValue.textContent = data.num_tables ?? 0;
+          imageValue.textContent = data.num_images ?? 0;
+        } catch (err) {
+          errorCount += 1;
+          statusBadge.className = 'status error';
+          statusBadge.textContent = `Error converting ${file.name}`;
+          const errorNote = document.createElement('div');
+          errorNote.className = 'file-error';
+          errorNote.textContent = `Failed: ${file.name} — ${err.message}`;
+          errorBox.appendChild(errorNote);
+          errorBox.classList.remove('hidden');
+          statusValue.textContent = 'Partial';
+          
+          continue;
+        }
+      }
+
+      convertBtn.disabled = false;
+      if (successCount > 0) {
+        selectedFiles = [];
+        updateInputFiles();
+        renderFileList();
+      }
+
+      if (successCount === files.length) {
+        statusBadge.className = 'status';
+        statusBadge.textContent = 'All files converted';
+        setButtonState(convertBtn, 'success');
+      } else if (successCount > 0) {
+        statusBadge.className = 'status';
+        statusBadge.textContent = `Partial success: ${successCount} converted, ${errorCount} failed`;
+        setButtonState(convertBtn, 'success');
+      } else {
+        statusBadge.className = 'status error';
+        statusBadge.textContent = 'All files failed';
+
+        setButtonState(convertBtn, '');
+      }
+    }
+
+    async function clearResidues() {
       try {
-        const response = await fetch('/convert', { method: 'POST', body: formData });
+        convertBtn.disabled = true;
+        statusBadge.className = 'status';
+        statusBadge.textContent = 'Clearing previous outputs...';
+        statusValue.textContent = 'Clearing';
+
+        const response = await fetch('/cleanup', { method: 'POST' });
         const data = await response.json();
         if (!data.success) {
-          throw new Error(data.error || 'Conversion failed');
+          throw new Error(data.message || 'Cleanup failed');
         }
 
-        statusBadge.textContent = 'Done';
-        statusValue.textContent = 'Completed';
-        tableValue.textContent = data.num_tables ?? 0;
-        imageValue.textContent = data.num_images ?? 0;
-        resultBody.textContent = data.preview || 'No preview available.';
-        downloadLink.href = `/download/${data.file_id}`;
-        downloadLink.setAttribute('download', data.download_name || 'converted.zip');
-        downloadLink.classList.remove('hidden');convertBtn.disabled=false;
+        selectedFiles = [];
+        updateInputFiles();
+        renderFileList();
+        errorBox.innerHTML = '';
+        errorBox.classList.add('hidden');
+        tableValue.textContent = '0';
+        imageValue.textContent = '0';
+        statusBadge.textContent = data.message;
+        statusValue.textContent = 'Ready';
       } catch (err) {
-        statusBadge.className='status error';statusBadge.textContent='Error';convertBtn.disabled=false;
-        statusValue.textContent = 'Failed';
-        resultBody.textContent = `Unable to convert the document.\n${err.message}`;
+        statusBadge.className = 'status error';
+        statusBadge.textContent = err.message;
+      } finally {
+        convertBtn.disabled = false;
+      }
+    }
+
+    async function shutdownApp() {
+      statusBadge.className = 'status';
+      statusBadge.textContent = 'Closing app...';
+      convertBtn.disabled = true;
+      await fetch('/shutdown', { method: 'POST' }).catch(() => {});
+      try {
+        window.open('', '_self');
+        window.close();
+      } catch {
+        window.location.href = 'about:blank';
+      }
+      setTimeout(() => {
+        window.location.href = 'about:blank';
+      }, 300);
+    }
+
+
+    function renderFileList() {
+      if (!selectedFiles.length) {
+        fileList.innerHTML = '';
+        fileMeta.textContent = 'No file selected yet.';
+        errorBox.innerHTML = '';
+        errorBox.classList.add('hidden');
+        setButtonState(convertBtn, '');
+        return;
+      }
+
+      fileList.innerHTML = selectedFiles.map((file, index) => `
+        <div class="file-pill">
+          <span title="${file.name}">${file.name}</span>
+          <button type="button" class="secondary danger" onclick="removeFile(${index})">Remove</button>
+        </div>
+      `).join('');
+      fileMeta.textContent = selectedFiles.length === 1 ? `Selected: ${selectedFiles[0].name}` : `Selected: ${selectedFiles.length} files`;
+    }
+
+    function updateInputFiles() {
+      const dt = new DataTransfer();
+      selectedFiles.forEach(file => dt.items.add(file));
+      fileInput.files = dt.files;
+    }
+
+    function removeFile(index) {
+      selectedFiles.splice(index, 1);
+      updateInputFiles();
+      renderFileList();
+      if (!selectedFiles.length) {
+        statusValue.textContent = 'Ready';
+        statusBadge.className = 'status';
+        statusBadge.textContent = 'Waiting for a file';
+        fileMeta.textContent = 'No file selected yet.';
+        setButtonState(convertBtn, '');
+      } else {
+        statusValue.textContent = 'Ready';
+        setButtonState(convertBtn, 'success');
       }
     }
   </script>
 </body>
 </html>
-
-<style>
-button:disabled{opacity:.5;cursor:not-allowed;}
-.status.error{background:#4a1d1d;color:#ffb8b8;border-color:#ff6b6b;}
-button:focus-visible,.dropzone:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px;}
-#downloadLink.hidden{visibility:hidden;}#downloadLink{visibility:visible;}
-.result-header{min-height:46px;}
-.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.2);border-top-color:white;border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px;}@keyframes spin{to{transform:rotate(360deg);}}
-@media(max-width:600px){.stat-grid{grid-template-columns:1fr;}}
-</style>
