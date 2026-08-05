@@ -1,16 +1,13 @@
-# Docling Chat Converter
+# Docling Local
 
 A local web app for converting documents into Markdown with downloadable
-embedded images. Use `start.bat` to launch the app in one step.
+embedded images. 
 
-## Quick start
+Just clone this repo in any folder, click on `start.bat` and everything else is set up automatically!
 
-```bash
-cd docling-app
-start.bat
-```
 
-`start.bat` will:
+
+## `start.bat` will:
 - create the virtual environment if needed
 - install `requirements.txt` once
 - launch the app and open it in the browser
@@ -18,15 +15,6 @@ start.bat
 
 > Python and pip must already be installed on the machine. `start.bat` does
 > not install them.
-
-## Optional
-
-If you already have a working Python setup, you can also run:
-
-```bash
-python main.py
-```
-
 ## What it does
 
 - Drag and drop documents like PDF, DOCX, PPTX, XLSX, images, or HTML
@@ -39,4 +27,4 @@ python main.py
 
 - Everything runs locally; no data leaves your PC.
 - The first run downloads Docling models once, then caches them.
-- Uploaded source files are deleted after conversion; outputs stay in `outputs/`.
+- Uploaded source files are deleted after conversion; outputs stay in `outputs/` unless cleared manually or through UI button
